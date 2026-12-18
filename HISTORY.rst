@@ -5,6 +5,7 @@ History
 -------------------
 
 - Refer to Rana Water Intelligence in metadata.
+- Removed Dependency Loader check to prevent superfluous warnings. (nens/rana#4544)
 
 
 2.4.15 (2026-11-12)
