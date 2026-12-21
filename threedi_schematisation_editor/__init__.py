@@ -388,12 +388,18 @@ class ThreediSchematisationEditorPlugin:
             )
 
     def load_schematisation(
-        self, model_gpkg=None, parents: Optional[list[str]] = None, group_name=None
+        self,
+        model_gpkg=None,
+        parents: Optional[list[str]] = None,
+        group_name=None,
+        group_index: Optional[int] = None,
     ):
         """
         :param model_gpkg: path to schematisation; if omitted the user can select via the UI
         :param parents: parent groups that are used to create the root for the schematisation in the layers view
         :param group_name: optional display name for the schematisation group
+        :param group_index: optional position of the schematisation group among its siblings, applied after any
+            existing group for the same schematisation is removed; clamped to the number of siblings
         """
         if not model_gpkg:
             schematisation_loader = LoadSchematisationDialog(self.uc)
@@ -438,7 +444,12 @@ class ThreediSchematisationEditorPlugin:
         if model_gpkg.endswith(".sqlite"):
             model_gpkg = model_gpkg.rsplit(".", 1)[0] + ".gpkg"
         lm = LayersManager(
-            self.iface, self.uc, model_gpkg, parents=parents, group_name=group_name
+            self.iface,
+            self.uc,
+            model_gpkg,
+            parents=parents,
+            group_name=group_name,
+            group_index=group_index,
         )
         if lm in self.workspace_context_manager:
             self.uc.clear_message_bar()

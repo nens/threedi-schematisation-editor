@@ -234,11 +234,11 @@ def get_icon_path(icon_filename, root_dir=None):
     return icon_filepath
 
 
-def create_tree_group(name, insert_at_top=False, root=None):
-    """Creating layer tree group with given name."""
+def create_tree_group(name, root=None, index=-1):
+    """Creating layer tree group with given name at the given index (-1 appends)."""
     root = QgsProject.instance().layerTreeRoot() if root is None else root
     grp = QgsLayerTreeGroup(name)
-    root.insertChildNode(0 if insert_at_top else -1, grp)
+    root.insertChildNode(index, grp)
     return grp
 
 

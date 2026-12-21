@@ -1,3 +1,4 @@
+import pytest
 from qgis.core import QgsLayerTreeNode, QgsProject
 
 from threedi_schematisation_editor import ThreediSchematisationEditorPlugin
@@ -13,6 +14,7 @@ def make_layers_manager(group_name=None):
     manager = LayersManager.__new__(LayersManager)
     manager.model_gpkg_path = "/models/test.gpkg"
     manager.group_name_override = group_name
+    manager.group_index = None
     manager.__dict__["model_revision"] = None
     return manager
 
@@ -122,3 +124,53 @@ def test_register_groups_falls_back_to_legacy_name():
     assert manager._find_group_by_model_path() is None
     assert manager.register_groups()
     assert manager.spawned_groups == child_groups
+
+
+def create_groups_among_siblings(group_index):
+    root = QgsProject.instance().layerTreeRoot()
+    root.removeAllChildren()
+    root.addGroup("First")
+    root.addGroup("Second")
+    manager = make_layers_manager("New")
+    manager.group_index = group_index
+    manager.parents = []
+    manager.layer_handlers = {}
+    manager.model_handlers = {}
+    manager.spawned_groups = {}
+
+    manager.create_groups()
+
+    return [child.name() for child in root.children()]
+
+
+
+@pytest.mark.parametrize(
+    "index, expected_groups",
+    [
+        (0, ["New", "First", "Second"]),
+        (1, ["First", "New", "Second"]),
+        (99, ["First", "Second", "New"]),
+        (None, ["First", "Second", "New"]),
+    ],
+)
+def test_create_groups(index, expected_groups):
+    assert create_groups_among_siblings(index) == expected_groups
+
+
+def test_create_groups_applies_group_index_after_removing_existing_group():
+    root = QgsProject.instance().layerTreeRoot()
+    root.removeAllChildren()
+    root.addGroup("First")
+    existing = root.addGroup("Old")
+    existing.setCustomProperty(SCHEMATISATION_GPKG_PATH_KEY, "/models/test.gpkg")
+    root.addGroup("Second")
+    manager = make_layers_manager("New")
+    manager.group_index = 2
+    manager.parents = []
+    manager.layer_handlers = {}
+    manager.model_handlers = {}
+    manager.spawned_groups = {}
+
+    manager.create_groups()
+
+    assert [child.name() for child in root.children()] == ["First", "Second", "New"]

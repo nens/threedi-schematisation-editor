@@ -96,12 +96,19 @@ class LayersManager:
     )
 
     def __init__(
-        self, iface, user_communication, model_gpkg_path, parents=None, group_name=None
+        self,
+        iface,
+        user_communication,
+        model_gpkg_path,
+        parents=None,
+        group_name=None,
+        group_index=None,
     ):
         self.iface = iface
         self.uc = user_communication
         self.model_gpkg_path = os.path.normpath(model_gpkg_path)
         self.group_name_override = group_name
+        self.group_index = group_index
         self.form_factory = LayerEditFormFactory(self)
         self.model_handlers = {}
         self.layer_handlers = {}
@@ -429,7 +436,11 @@ class LayersManager:
     def create_groups(self):
         """Creating all User Layers groups."""
         self.remove_groups()
-        main_group = create_tree_group(self.main_group, root=self.root)
+        root = self.root
+        index = -1
+        if self.group_index is not None:
+            index = min(self.group_index, len(root.children()))
+        main_group = create_tree_group(self.main_group, root=root, index=index)
         main_group.setCustomProperty(SCHEMATISATION_GPKG_PATH_KEY, self.model_gpkg_path)
         main_group.setCustomProperty(SCHEMATISATION_IS_MODEL_GROUP_KEY, True)
         if self.group_name_override is not None:
